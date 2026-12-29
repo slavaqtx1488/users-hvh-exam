@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d0d14">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="strict-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1dW++bcHI4VuURFpSrca0jgsMV4otbNmokT2sPgARhI='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://users-hvh-1122.zxc1337-ezz-5384.chatgpt.site; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="description" content="Экзамен клана UserS по Minecraft 1.12.2. 30 вопросов про HvH, старый ReallyWorld и дуэли 2020–2024 годов.">
 <title>Экзамен по HvH · UserS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23221b38'/%3E%3Cpath fill='%23bda2ff' d='M5 5h6v14h10V5h6v17h-4v3h-4v3h-6v-3H9v-3H5z'/%3E%3C/svg%3E">
@@ -87,7 +88,7 @@ input::placeholder{color:#9695aa;opacity:1}
 .answer:hover{background:#262532;border-color:#5a526d}
 .answer input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .letter{border-radius:7px;width:29px;height:29px;flex:0 0 auto;font-size:.88rem;display:grid;place-items:center;font-weight:650;background:#323141;color:#cac9da}
-.optionText{line-height:1.4;color:#efedf9;font-size:1rem}
+.optionText{line-height:1.4;color:#efedf9;font-size:1rem;min-width:0;overflow-wrap:anywhere}
 .answer:has(:checked){background:#2a233e;border-color:#ad90ff}
 .answer:has(:checked) .letter{background:#ba9fff;color:#201332}
 .answer:has(:checked):after{content:"";display:block;width:6px;height:11px;border-right:2px solid #c5aeff;border-bottom:2px solid #c5aeff;transform:rotate(45deg);margin:-3px 6px 0 auto;flex-shrink:0}
@@ -105,6 +106,11 @@ input::placeholder{color:#9695aa;opacity:1}
 #delivery:not(:empty){font-size:.96rem;line-height:1.45;color:#f7d7ab;margin:0 0 18px}
 #done{text-align:center}
 #done .privacy{margin-top:25px}
+.receipt{display:inline-block;color:#cbb9ff;background:#29233c;border-radius:9px;margin-top:20px;padding:10px 15px;font-size:.93rem;font-weight:600;font-variant-numeric:tabular-nums}
+button:focus-visible{outline-offset:3px}
+#delivery{overflow-wrap:anywhere}
+.answer:has(input:checked){box-shadow:inset 0 0 0 1px #b69bff44}
+@media(max-width:540px){.buttons .btn{font-size:.96rem}}
 .seal{display:grid;place-items:center;margin:0 auto 25px;height:78px;width:78px;border:1px solid #8b73c4;color:#c4aeff;border-radius:50%;background:#29233c}
 .seal .icon{width:42px;height:42px;stroke-width:2.7}
 dialog{background:#191923;border:1px solid #3b394d;color:var(--ink);width:min(470px,calc(100% - 32px));padding:28px;border-radius:21px;box-shadow:0 30px 100px #05040b70;max-height:90dvh}
@@ -165,7 +171,7 @@ li::marker{color:var(--purple);font-weight:700}
   <div class="panel">
     <section id="intro">
       <h2 tabindex="-1">Анкета игрока</h2>
-      <p class="hint">Заполни три поля перед началом экзамена.</p>
+      <p class="hint">Заполни три поля. Лимит — одна анкета в сутки на каждый IP и ник.</p>
       <form id="profile" novalidate autocomplete="off">
         <label class="field" for="nick">Ник в Minecraft
           <span class="inputBox"><svg class="icon"><use href="#user"/></svg><input id="nick" name="nick" placeholder="Твой игровой ник" maxlength="32" required spellcheck="false" autocapitalize="off" aria-describedby="nick-error"></span>
@@ -195,7 +201,7 @@ li::marker{color:var(--purple);font-weight:700}
     <section id="review" hidden>
       <div class="eyebrow">Все 30 ответов выбраны</div>
       <h2 tabindex="-1">Всё готово?</h2>
-      <p class="hint">Проверь анкету и ответы. После отправки изменить их не получится.</p>
+      <p class="hint">Проверь анкету и ответы. После отправки изменить их не получится. Анкету получит организатор UserS.</p>
       <div id="summary"></div>
       <button type="button" class="quiet edit" id="editProfile"><svg class="icon"><use href="#edit"/></svg>Изменить анкету</button>
       <button type="button" class="reviewLink" id="reviewChoices"><svg class="icon"><use href="#grid"/></svg>Проверить свои ответы</button>
@@ -207,6 +213,7 @@ li::marker{color:var(--purple);font-weight:700}
       <div class="seal"><svg class="icon"><use href="#check"/></svg></div>
       <h2 tabindex="-1">Ответы отправлены</h2>
       <p class="hint" id="thanks"></p>
+      <p id="receipt" class="receipt"></p>
       <p class="privacy"><svg class="icon"><use href="#lock"/></svg>Итог доступен только организатору</p>
     </section>
     <noscript>Включи JavaScript в браузере, чтобы пройти экзамен.</noscript>
@@ -219,7 +226,9 @@ li::marker{color:var(--purple);font-weight:700}
     <li>Укажи игровой ник и стаж. Если прошло меньше года, напиши количество месяцев.</li>
     <li>В каждом из шести раундов по пять вопросов. У каждого четыре варианта и один верный ответ.</li>
     <li>Время не ограничено. Можно вернуться к любому вопросу и поменять ответ до отправки.</li>
-    <li>За верный ответ начисляется один балл. Анкету, ответы и результат получит организатор UserS. Баллы и разбор участникам не показываются.</li>
+    <li>За верный ответ начисляется один балл. Анкету, ответы и результат видит только организатор UserS. Баллы и разбор участникам не показываются.</li>
+    <li>С одного IP или ника принимается одна анкета за 24 часа. Если вы играете через общий Wi-Fi, этот лимит действует на всю сеть.</li>
+    <li>Указывай только игровой ник и стаж. Черновик хранится в этой вкладке. Принятые ответы зашифрованы и доступны в кабинете 30 дней. Для лимита используется код сети, исходный IP в базе не сохраняется.</li>
   </ol>
   <button type="button" class="btn primary wide close">Понятно</button>
 </dialog>
@@ -230,53 +239,28 @@ li::marker{color:var(--purple);font-weight:700}
 <script>
 'use strict';
 (() => {
-const QUESTIONS = [
-  ["На демке с «Нуриком» игрок несётся по ровной арене. Ни прыжков, ни перепадов высоты, а от ударов разлетаются звёздочки крита. Как называли эту фишку?",["Удары со сбросом спринта","Криты на бегу без прыжка","Двойной удар с разбега","Криты на приземлении"]],
-  ["Второй момент с «Нуриком». После приземления таймер ещё не обнулился, а игрок уже снова летит на эликах. Какой байпас обсуждали бы в таком клипе?",["Автосвап нагрудника","Взлёт с края блока","Продление буста ракеты","Флай на эликах в КД"]],
-  ["В первом клипе игрок сам наводится, а удар проходит автоматически, когда враг попадает под прицел. Во втором клиент сам выбирает цель и бьёт. Назови оба модуля по порядку.",["TriggerBot → KillAura","KillAura → TriggerBot","AimAssist → AutoClicker","AutoClicker → AimAssist"]],
-  ["Чел ест гэппл на ходу. До первого укуса скорость обычная, во время еды он почти не замедляется, после неё ничего не меняется. Какой модуль лучше всего объясняет этот момент?",["Velocity","AutoGapple","NoSlow","TargetStrafe"]],
-  ["На демке один модуль ведёт игрока по дуге вокруг цели, а другой уменьшает откидывание от ответных ударов. Назови их в этом порядке.",["Velocity → Strafe","TargetStrafe → Velocity","KillAura → NoSlow","Speed → TargetStrafe"]],
-  ["В августе 2020-го на WellMore показывали билд 1.7.9, а в феврале 2021-го вышел обзор билда 1.8. Версия самого Minecraft оставалась 1.12.2. Что это за клиент?",["Zamorozka","Infinity","WaterClient","Squad"]],
-  ["В декабре 2021-го Флюгер сравнивал этот клиент с Akrien для ReallyWorld и SunRise. В июле 2022-го Godzilka показал его Recode с функцией ReallyWorld Joiner. Назови клиент.",["Celestial","WexSide","DeadCode","RichClient"]],
-  ["Январь 2022-го, дуэль Rayme на StormHvH. С одной стороны NeverHook. С каким клиентом вышел второй игрок?",["VegaLine","Akrien","RichClient","WexSide"]],
-  ["В HvH-дуэли Blue Mouse от 21 августа 2022-го на 1.12.2 после «VS» в названии стоял Nursultan. Какой клиент был по другую сторону?",["Expensive","VaneClient","Minced","WinnerClient"]],
-  ["Февраль 2024-го, InfinityHvH. В записи Maksonchik один игрок вышел с Expensive 3.1. Какой клиент был у соперника?",["Akrien Premium","HeavenClient","Celestial Recode","VegaLine"]],
-  ["Соклан пишет «у меня ещё 12 секунд КТ и 4 секунды КД на перл». Новых ударов нет. Что он сможет сделать через пять секунд и сколько КТ останется?",["Кинуть перл, КТ уже закончится","Кинуть перл, останется 7 секунд КТ","Выйти из боя, перл ещё 7 секунд на КД","Только ждать, у обоих таймеров останется 7 секунд"]],
-  ["В августе 2022-го Флюгер на Рилике снимал «Из грязи в князи». С каким именным оружием он начинал путь от пустого инвентаря до топового лута?",["Меч Дракона","Клинок Императора","Меч Бога","Меч Хелпера"]],
-  ["В январе 2023-го BEFF совместил шар Bunny с другим шаром. Перед апрельским вайпом второй можно было получить за два часа игры. Как он назывался?",["Пасхальное яйцо","Шар силы II","Звезда Края","Шар кролика"]],
-  ["На первом грифе 1.12.2 ты ломаешь блок, и добыча сразу оказывается в инвентаре. Как назывался кастомный чар на кирке, от которого ждали такого эффекта?",["Магнит","Автоплавка","Сборщик","Телепатия"]],
-  ["На «Осаде замка» старого ReallyWorld вы ищете босса у спавна. Соклан говорит, что вы вообще не в том измерении. Куда идти и с кем там драться?",["В Незер к иссушителю и скелетам","В Энд к королю и его страже","В Энд к дракону и эндерменам","В Незер к королю и его страже"]],
-  ["Ванильная Java 1.12.2. Два игрока без спринта бьют полностью заряженным незачарованным мечом. Один ещё набирает высоту в прыжке, второй уже падает. У кого возможен крит и каков множитель базового урона?",["На подъёме, ×1,5","На спуске, ×2","На спуске, ×1,5","У обоих, ×1,25"]],
-  ["Соперник прикрылся щитом. Ты без спринта бьёшь по нему топором с «Эффективностью V». Каков шанс отключить щит по механике Java 1.12.2?",["25%","50%","75%","100%"]],
-  ["Щит отключён на 100 серверных тиков. Первые две секунды сервер держит 20 TPS, затем до конца КД — ровно 10 TPS. Сколько реальных секунд пройдёт от удара до разблокировки?",["5 секунд","6 секунд","10 секунд","8 секунд"]],
-  ["Кристальное PvP на 1.12.2. Над обсидианом один блок воздуха и сразу камень. Рядом над бедроком два блока воздуха. Игроков и мобов сверху нет. Куда встанет кристалл?",["Только на бедрок","На оба блока","Только на обсидиан","Ни на один"]],
-  ["На 1.12.2 ты попнул тотем в лаве и продолжаешь получать от неё урон. Какой эффект тотем в Java начал давать только с версии 1.16.2?",["Регенерация","Поглощение","Огнестойкость","Сопротивление"]],
-  ["В правой руке меч, в левой шар, в первом слоте хотбара тотем. В момент смертельного удара свапа не было. Что случится с игроком и тотемом по обычным правилам 1.12.2?",["Игрок выживет, тотем из первого слота потратится","Игрок выживет, вместо тотема пропадёт шар","Игрок умрёт, тотем тоже сработает","Игрок умрёт, тотем в хотбаре не активируется"]],
-  ["Соперник на лоу ХП сменил шар на тотем, отхилился и вернул шар. В логе нет смертельного урона, количество тотемов не изменилось. Сколько попов записать и как называется сама смена предмета?",["Ноль, это свап","Один, это поп с возвратом","Два, по одному за каждую смену","Один, это двойной свап"]],
-  ["В начале дуэли у тебя шесть тотемов, включая тот, что в руке. Ты попнул дважды, выбросил один целый и подобрал два с земли. Один из оставшихся уже в левой руке. Сколько запасных лежит вне рук, если в правой меч?",["Пять","Четыре","Три","Шесть"]],
-  ["На записи перед полётом нагрудник меняется на элитры по нажатию одной кнопки. Ни ускорения, ни автоматического взлёта на демке нет. Назови модуль, который отвечает именно за показанное действие.",["ElytraFly","AutoTotem","ElytraSwap","Velocity"]],
-  ["На «Осаде замка» один игрок долго бил короля и стражу, а другой забрал последний удар. Какой показатель администрация ReallyWorld назвала главным для качества награды?",["Общий урон по королю и страже","Только последний удар по королю","Количество убитых игроков в Энде","Время внутри замка"]],
-  ["В июне 2022-го появился ролик со StormHvH про Fly в DeadCode 3.7. Аббревиатура какого античита стояла в названии рядом с Fly?",["NCP","Vulcan","Matrix","AAC"]],
-  ["После мартовского вайпа 2023-го Флюгер выпустил ролик про «бесконечный флай» на Рилике. Какой клиент он указал в описании рядом со своим промокодом?",["Nursultan","Expensive","Akrien Premium","Celestial Recode"]],
-  ["В старом опросе Флюгера участвовали пять клиентов. «Нурик» взял 24% и остался вторым. Кто обогнал его на четыре процентных пункта?",["Fluger Client","WexSide","Celestial Recode","Akrien Premium"]],
-  ["Первый турнир ReallyWorld с призовым фондом 100 000 рублей. В финальном голосовании Astral набрали 55%, но в итоговой таблице оказались вторыми. Кто забрал первое место?",["Няшкиубивашки","ZENYTEAM","KARTOSHKA","meoww"]],
-  ["Финал. В анонсе ReallyWorld 3.0 игроков попросили сменить сборку для грифа с 1.12.2. На какую дату назначили переход и какую версию надо было подготовить?",["1 июня 2023 года, 1.16.5","1 июня 2022 года, 1.16.5","1 июня 2023 года, 1.18.2","1 сентября 2023 года, 1.16.5"]]
-];
+const QUESTIONS = [["На демке с «Нуриком» игрок несётся по ровной арене. Ни прыжков, ни перепадов высоты, а от ударов разлетаются звёздочки крита. Как называли эту фишку?",["Удары со сбросом спринта","Криты на бегу без прыжка","Двойной удар с разбега","Криты на приземлении"]],["Второй момент с «Нуриком». После приземления таймер ещё не обнулился, а игрок уже снова летит на эликах. Какой байпас обсуждали бы в таком клипе?",["Автосвап нагрудника","Взлёт с края блока","Продление буста ракеты","Флай на эликах в КД"]],["В первом клипе игрок сам наводится, а удар проходит автоматически, когда враг попадает под прицел. Во втором клиент сам выбирает цель и бьёт. Назови оба модуля по порядку.",["TriggerBot → KillAura","KillAura → TriggerBot","AimAssist → AutoClicker","AutoClicker → AimAssist"]],["Чел ест гэппл на ходу. До первого укуса скорость обычная, во время еды он почти не замедляется, после неё ничего не меняется. Какой модуль лучше всего объясняет этот момент?",["Velocity","AutoGapple","NoSlow","TargetStrafe"]],["На демке один модуль ведёт игрока по дуге вокруг цели, а другой уменьшает откидывание от ответных ударов. Назови их в этом порядке.",["Velocity → Strafe","TargetStrafe → Velocity","KillAura → NoSlow","Speed → TargetStrafe"]],["В августе 2020-го на WellMore показывали билд 1.7.9, а в феврале 2021-го вышел обзор билда 1.8. Версия самого Minecraft оставалась 1.12.2. Что это за клиент?",["Zamorozka","Infinity","WaterClient","Squad"]],["В декабре 2021-го Флюгер сравнивал этот клиент с Akrien для ReallyWorld и SunRise. В июле 2022-го Godzilka показал его Recode с функцией ReallyWorld Joiner. Назови клиент.",["Celestial","WexSide","DeadCode","RichClient"]],["Январь 2022-го, дуэль Rayme на StormHvH. С одной стороны NeverHook. С каким клиентом вышел второй игрок?",["VegaLine","Akrien","RichClient","WexSide"]],["В HvH-дуэли Blue Mouse от 21 августа 2022-го на 1.12.2 после «VS» в названии стоял Nursultan. Какой клиент был по другую сторону?",["Expensive","VaneClient","Minced","WinnerClient"]],["Февраль 2024-го, InfinityHvH. В записи Maksonchik один игрок вышел с Expensive 3.1. Какой клиент был у соперника?",["Akrien Premium","HeavenClient","Celestial Recode","VegaLine"]],["Соклан пишет «у меня ещё 12 секунд КТ и 4 секунды КД на перл». Новых ударов нет. Что он сможет сделать через пять секунд и сколько КТ останется?",["Кинуть перл, КТ уже закончится","Кинуть перл, останется 7 секунд КТ","Выйти из боя, перл ещё 7 секунд на КД","Только ждать, у обоих таймеров останется 7 секунд"]],["В августе 2022-го Флюгер на Рилике снимал «Из грязи в князи». С каким именным оружием он начинал путь от пустого инвентаря до топового лута?",["Меч Дракона","Клинок Императора","Меч Бога","Меч Хелпера"]],["В январе 2023-го BEFF совместил шар Bunny с другим шаром. Перед апрельским вайпом второй можно было получить за два часа игры. Как он назывался?",["Пасхальное яйцо","Шар силы II","Звезда Края","Шар кролика"]],["На первом грифе 1.12.2 ты ломаешь блок, и добыча сразу оказывается в инвентаре. Как назывался кастомный чар на кирке, от которого ждали такого эффекта?",["Магнит","Автоплавка","Сборщик","Телепатия"]],["На «Осаде замка» старого ReallyWorld вы ищете босса у спавна. Соклан говорит, что вы вообще не в том измерении. Куда идти и с кем там драться?",["В Незер к иссушителю и скелетам","В Энд к королю и его страже","В Энд к дракону и эндерменам","В Незер к королю и его страже"]],["Ванильная Java 1.12.2. Два игрока без спринта бьют полностью заряженным незачарованным мечом. Один ещё набирает высоту в прыжке, второй уже падает. У кого возможен крит и каков множитель базового урона?",["На подъёме, ×1,5","На спуске, ×2","На спуске, ×1,5","У обоих, ×1,25"]],["Соперник прикрылся щитом. Ты без спринта бьёшь по нему топором с «Эффективностью V». Каков шанс отключить щит по механике Java 1.12.2?",["25%","50%","75%","100%"]],["Щит отключён на 100 серверных тиков. Первые две секунды сервер держит 20 TPS, затем до конца КД — ровно 10 TPS. Сколько реальных секунд пройдёт от удара до разблокировки?",["5 секунд","6 секунд","10 секунд","8 секунд"]],["Кристальное PvP на 1.12.2. Над обсидианом один блок воздуха и сразу камень. Рядом над бедроком два блока воздуха. Игроков и мобов сверху нет. Куда встанет кристалл?",["Только на бедрок","На оба блока","Только на обсидиан","Ни на один"]],["На 1.12.2 ты попнул тотем в лаве и продолжаешь получать от неё урон. Какой эффект тотем в Java начал давать только с версии 1.16.2?",["Регенерация","Поглощение","Огнестойкость","Сопротивление"]],["В правой руке меч, в левой шар, в первом слоте хотбара тотем. В момент смертельного удара свапа не было. Что случится с игроком и тотемом по обычным правилам 1.12.2?",["Игрок выживет, тотем из первого слота потратится","Игрок выживет, вместо тотема пропадёт шар","Игрок умрёт, тотем тоже сработает","Игрок умрёт, тотем в хотбаре не активируется"]],["Соперник на лоу ХП сменил шар на тотем, отхилился и вернул шар. В логе нет смертельного урона, количество тотемов не изменилось. Сколько попов записать и как называется сама смена предмета?",["Ноль, это свап","Один, это поп с возвратом","Два, по одному за каждую смену","Один, это двойной свап"]],["В начале дуэли у тебя шесть тотемов, включая тот, что в руке. Ты попнул дважды, выбросил один целый и подобрал два с земли. Один из оставшихся уже в левой руке. Сколько запасных лежит вне рук, если в правой меч?",["Пять","Четыре","Три","Шесть"]],["На записи перед полётом нагрудник меняется на элитры по нажатию одной кнопки. Ни ускорения, ни автоматического взлёта на демке нет. Назови модуль, который отвечает именно за показанное действие.",["ElytraFly","AutoTotem","ElytraSwap","Velocity"]],["На «Осаде замка» один игрок долго бил короля и стражу, а другой забрал последний удар. Какой показатель администрация ReallyWorld назвала главным для качества награды?",["Общий урон по королю и страже","Только последний удар по королю","Количество убитых игроков в Энде","Время внутри замка"]],["В июне 2022-го появился ролик со StormHvH про Fly в DeadCode 3.7. Аббревиатура какого античита стояла в названии рядом с Fly?",["NCP","Vulcan","Matrix","AAC"]],["После мартовского вайпа 2023-го Флюгер выпустил ролик про «бесконечный флай» на Рилике. Какой клиент он указал в описании рядом со своим промокодом?",["Nursultan","Expensive","Akrien Premium","Celestial Recode"]],["В старом опросе Флюгера участвовали пять клиентов. «Нурик» взял 24% и остался вторым. Кто обогнал его на четыре процентных пункта?",["Fluger Client","WexSide","Celestial Recode","Akrien Premium"]],["Первый турнир ReallyWorld с призовым фондом 100 000 рублей. В финальном голосовании Astral набрали 55%, но в итоговой таблице оказались вторыми. Кто забрал первое место?",["Няшкиубивашки","ZENYTEAM","KARTOSHKA","meoww"]],["Финал. В анонсе ReallyWorld 3.0 игроков попросили сменить сборку для грифа с 1.12.2. На какую дату назначили переход и какую версию надо было подготовить?",["1 июня 2023 года, 1.16.5","1 июня 2022 года, 1.16.5","1 июня 2023 года, 1.18.2","1 сентября 2023 года, 1.16.5"]]];
 const TOPICS = ["Что видно на демке","Клиенты и дуэли","Старый Рилик","Механика боя","Разбор файта","Архив для олдов"];
-const ENDPOINT = "";
-let deliveryUrl=ENDPOINT;
-async function loadDelivery(){
-  if(deliveryUrl||location.protocol!=='https:'||!location.hostname.endsWith('.github.io'))return;
+const ENDPOINT = "https://users-hvh-1122.zxc1337-ezz-5384.chatgpt.site";
+let ticket='',opening=null;
+const request=async(route,payload,ms=12000)=>{
+  const controller=new AbortController(), deadline=setTimeout(()=>controller.abort(),ms);
   try{
-    const response=await fetch('./delivery.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
-    if(!response.ok)return;
-    const config=await response.json();
-    if(typeof config.url==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]{20,}\/exec$/.test(config.url)){
-      deliveryUrl=config.url;
-      if(stage==='review'&&!sending){$('delivery').textContent='';$('send').textContent='Отправить ответы'}
-    }
-  }catch{}
+    const r=await fetch(ENDPOINT+route,{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'strict-origin',mode:'cors',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
+    const receipt=await r.json();
+    if(!r.ok||receipt.ok!==true){const err=new Error(receipt.code||'offline');err.wait=Number(receipt.wait)||0;throw err}
+    return receipt;
+  }finally{clearTimeout(deadline)}
+};
+function prepare(){
+  if(ticket)return Promise.resolve(ticket);
+  if(!opening)opening=request('/api/start',{id}).then(r=>{
+    if(typeof r.ticket!=='string'||r.ticket.length>160)throw Error('offline');
+    ticket=r.ticket;save();return ticket;
+  }).finally(()=>{opening=null});
+  return opening;
 }
+const warmup=()=>{prepare().catch(()=>{})};
 const STORE = 'users-hvh:exam:2026-v1';
 const $ = id=>document.getElementById(id);
 const inputs = ['nick','clan','hvh'].map($);
@@ -289,18 +273,19 @@ const answerIndex=v=>Number.isInteger(v)&&v>=0&&v<4;
 let pos=0,stage='intro',chosen=empty(),id=genId(),sending=false,fromReview=false;
 const answered=()=>chosen.filter(answerIndex).length;
 const complete=()=>answered()===total;
-const isValidField=(v,i)=>!!v&&v.length<=[32,48,48][i]&&!/[\u0000-\u001f\u007f<>{}]/.test(v)&&!/(?:https?:|www\.|@)/i.test(v);
+const isValidField=(v,i)=>typeof v==='string'&&v.length>0&&v.length<=[32,48,48][i]&&
+  (i===0?/^[a-zа-яё0-9_][a-zа-яё0-9_.-]*$/i.test(v):/^[a-zа-яё0-9 .,()+–—/-]+$/i.test(v)&&/[a-zа-яё0-9]/i.test(v))&&!/(?:https?|www\.|[a-zа-яё]\.[a-zа-яё]{2,})/i.test(v);
 const validProfile=()=>profile().every(isValidField);
 function save(){
   if(stage==='done')return;
-  try{sessionStorage.setItem(STORE,JSON.stringify({chosen,profile:profile(),pos,stage,id,fromReview}));}catch{}
+  try{sessionStorage.setItem(STORE,JSON.stringify({chosen,profile:profile(),pos,stage,id,fromReview,ticket}));}catch{}
 }
 function restore(){
   try{
     const st=JSON.parse(sessionStorage.getItem(STORE));
     if(!st||!validIndex(st.pos)||!/^[0-9a-f]{32}$/.test(st.id)||!Array.isArray(st.chosen)||st.chosen.length!==total||!st.chosen.every(c=>c===null||answerIndex(c))||!Array.isArray(st.profile)||st.profile.length!==3||!st.profile.every(t=>typeof t==='string'))return;
     st.profile.forEach((s,i)=>inputs[i].value=s.slice(0,inputs[i].maxLength));
-    pos=st.pos;chosen=st.chosen;id=st.id;fromReview=!!st.fromReview&&complete();
+    pos=st.pos;chosen=st.chosen;id=st.id;ticket=typeof st.ticket==='string'&&st.ticket.length<160?st.ticket:'';fromReview=!!st.fromReview&&complete();
     if(validProfile()&&st.stage==='task')stage='task';
     if(validProfile()&&complete()&&st.stage==='review')stage='review';
   }catch{}
@@ -312,6 +297,7 @@ function render(next,focus=true){
   if(stage==='intro')$('begin').textContent=fromReview?'Вернуться к проверке':answered()?'Продолжить экзамен':'Начать экзамен';
   if(stage==='task')showQuestion();
   if(stage==='review'){
+    resetWait();
     $('summary').replaceChildren();
     profile().forEach((v,i)=>{
       const row=node('div','summaryRow');
@@ -319,11 +305,7 @@ function render(next,focus=true){
     });
     $('delivery').textContent='';
     $('backup').hidden=true;
-    if(!deliveryUrl){
-      $('delivery').textContent='Автоотправка пока недоступна. Скачай файл с ответами и передай его организатору UserS.';
-      $('send').textContent='Скачать ответы';
-      loadDelivery();
-    }else $('send').textContent='Отправить ответы';
+    $('send').textContent='Отправить ответы';
   }
   if(focus){$(stage).querySelector('h2').focus({preventScroll:true});window.scrollTo(0,0)}
   save();
@@ -379,9 +361,10 @@ $('profile').addEventListener('submit',e=>{
     if(isValidField(s,i))return;
     if(!invalid)invalid=input;
     input.setAttribute('aria-invalid','true');
-    $(input.id+'-error').textContent=!s?['Введи свой ник.','Укажи, сколько ты в клане.','Укажи свой стаж в HvH.'][i]:'Укажи текст без ссылок и специальных символов.';
+    $(input.id+'-error').textContent=!s?['Введи свой ник.','Укажи, сколько ты в клане.','Укажи свой стаж в HvH.'][i]:i===0?'Используй буквы, цифры, точку, дефис или подчёркивание.':'Укажи стаж без ссылок и спецсимволов.';
   });
   if(invalid){invalid.focus();return}
+  warmup();
   if(fromReview&&complete()){fromReview=false;render('review');return}
   render('task');
 });
@@ -409,28 +392,53 @@ function download(){
   const link=document.createElement('a');link.href=url;link.download='UserS-HvH.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
 $('backup').onclick=download;
+let waitUntil=0, waitClock=0;
+function resetWait(){
+  clearInterval(waitClock);waitClock=0;waitUntil=0;
+  $('send').disabled=false;
+}
+function showWait(seconds){
+  resetWait();waitUntil=Date.now()+1000*Math.max(1,Math.min(30,Number(seconds)||25));
+  const tick=()=>{
+    if(stage!=='review'){resetWait();return}
+    const left=Math.ceil((waitUntil-Date.now())/1000);
+    if(left<=0){resetWait();$('send').textContent='Отправить ответы';$('delivery').textContent='Можно повторить отправку.';return}
+    $('send').disabled=true;$('send').textContent='Подожди '+left+' сек.';
+  };
+  waitClock=setInterval(tick,500);tick();
+}
 function block(value){
   sending=value;
   $('review').querySelectorAll('button').forEach(b=>b.disabled=value);
   $('send').textContent=value?'Отправляем…':'Отправить ответы';
 }
 async function submit(){
-  if(sending||stage!=='review'||!complete()||!validProfile())return;
-  if(!deliveryUrl){download();return}
+  if(sending||waitUntil>Date.now()||stage!=='review'||!complete()||!validProfile())return;
+  let retryIn=0;
   block(true);$('delivery').textContent='';$('backup').hidden=true;save();
-  const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),35000);
   try{
-    const payload={id,version:1,profile:profile(),answers:chosen,website:$('site').value};
-    const result=await fetch(deliveryUrl,{method:'POST',mode:'cors',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload),signal:abort.signal,referrerPolicy:'no-referrer'});
-    const receipt=await result.json();
-    if(!result.ok||receipt.id!==id||receipt.ok!==true)throw new Error(receipt.code||'missing');
-    $('thanks').textContent='Спасибо, '+profile()[0]+'! Анкета и ответы на все 30 вопросов отправлены организатору UserS.';
+    await prepare();
+    const payload={id,version:2,profile:profile(),answers:chosen,website:$('site').value,ticket};
+    const receipt=await request('/api/submit',payload,26000);
+    if(receipt.id!==id)throw Error('offline');
+    $('thanks').textContent='Спасибо, '+profile()[0]+'! Организатор UserS получил анкету и все 30 ответов.';
+    $('receipt').textContent='Код анкеты · '+id.slice(0,8).toUpperCase();
     try{sessionStorage.removeItem(STORE)}catch{}
-    chosen=empty();$('profile').reset();$('summary').replaceChildren();$('choices').replaceChildren();$('map').replaceChildren();render('done');
+    chosen=empty();ticket='';$('profile').reset();$('summary').replaceChildren();$('choices').replaceChildren();$('map').replaceChildren();render('done');
   }catch(e){
-    $('delivery').textContent=e.message==='busy'?'Сервис временно занят. Попробуй ещё раз через минуту. Твои ответы сохранены в этой вкладке.':'Отправка не подтверждена. Проверь соединение и повтори попытку. Можно также скачать ответы.';
+    if(e.message==='expired'){ticket='';save();warmup();retryIn=30}
+    if(e.message==='early')retryIn=e.wait||25;
+    const messages={
+      limit:'За последние 24 часа с этого IP или ника уже отправили анкету. Если у вас общая сеть, передай файл организатору.',
+      expired:'Сеть изменилась или сессия истекла. Началась повторная проверка. Ответы сохранены.',
+      early:'Проверка от спама ещё идёт. Ответы сохранены.',
+      busy:'Сейчас принимается много анкет. Ответы сохранены в этой вкладке. Попробуй позже или скачай файл.',
+      invalid:'Проверь ник и стаж в анкете. Убери ссылки и лишние символы.',
+      conflict:'Эта анкета уже принята. Отправить изменённую копию нельзя.'
+    };
+    $('delivery').textContent=messages[e.message]||'Отправка не подтверждена. Ответы сохранены в этой вкладке. Проверь соединение и повтори попытку или скачай файл.';
     $('backup').hidden=false;
-  }finally{clearTimeout(timeout);block(false)}
+  }finally{block(false);if(retryIn)showWait(retryIn)}
 }
 $('send').onclick=submit;
 document.addEventListener('keydown',e=>{
@@ -438,7 +446,7 @@ document.addEventListener('keydown',e=>{
   if(/^[1-4]$/.test(e.key)){e.preventDefault();const radio=$('choices').querySelectorAll('input')[Number(e.key)-1];radio.click();radio.focus({preventScroll:true})}
   if(e.key==='Enter'&&!e.target.closest('button')&&!$('next').disabled){e.preventDefault();$('next').click()}
 });
-restore();render(stage,false);if(stage!=='review')loadDelivery();
+restore();render(stage,false);if(stage==='task'||stage==='review')warmup();
 })();
 
 </script>
